@@ -1,0 +1,13 @@
+{
+  "name": "yatrigo-voice-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yatrigo self-drive car rental: Samar voice-agent prompts, knowledge base, 205-car catalogue and a CRM with MagickVoice call and webhook server.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "start": "node --env-file-if-exists=.env server/server.mjs",
+    "test": "node --test tests/"
+  }
+}

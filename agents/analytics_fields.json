@@ -1,0 +1,26 @@
+{
+  "_comment": "Post-call analytics fields to configure on the MagickVoice agents. The CRM (Calls tab and /webhooks/magickvoice) reads these names.",
+  "inbound": [
+    { "name": "summary", "type": "string", "description": "Two-sentence summary of the call in English." },
+    { "name": "customer_name", "type": "string", "description": "Caller's name if given." },
+    { "name": "lead_status", "type": "enum", "values": ["interested", "callback", "not_interested", "wrong_number", "do_not_call"], "description": "interested if the caller gave booking details or wants a callback to book." },
+    { "name": "preferred_car", "type": "string", "description": "Car or car type the caller chose, e.g. 'Maruti Suzuki Ertiga VXI' or '7 seater automatic'." },
+    { "name": "pickup_date", "type": "string", "description": "Pickup date and time as said, normalised to YYYY-MM-DD HH:mm when possible." },
+    { "name": "days", "type": "number", "description": "Number of rental days." },
+    { "name": "pickup_location", "type": "string", "description": "Branch name or delivery address." },
+    { "name": "first_booking", "type": "boolean", "description": "True if the caller said this is their first Yatrigo booking." },
+    { "name": "language", "type": "enum", "values": ["telugu", "hindi", "english"], "description": "Language the call ended in." },
+    { "name": "callback_time", "type": "string", "description": "When the caller asked to be called back, if they did." }
+  ],
+  "outbound": [
+    { "name": "summary", "type": "string", "description": "Two-sentence summary of the call in English." },
+    { "name": "lead_status", "type": "enum", "values": ["interested", "callback", "busy", "not_interested", "wrong_number", "do_not_call", "no_answer"], "description": "Outcome of the call following the consent flow." },
+    { "name": "callback_time", "type": "string", "description": "When to call back, normalised to YYYY-MM-DD HH:mm IST when possible, otherwise as said." },
+    { "name": "preferred_car", "type": "string", "description": "Car or car type the customer chose." },
+    { "name": "pickup_date", "type": "string", "description": "Pickup date and time, normalised to YYYY-MM-DD HH:mm when possible." },
+    { "name": "days", "type": "number", "description": "Number of rental days." },
+    { "name": "pickup_location", "type": "string", "description": "Branch name or delivery address." },
+    { "name": "first_booking", "type": "boolean", "description": "True if this would be their first Yatrigo booking." },
+    { "name": "language", "type": "enum", "values": ["telugu", "hindi", "english"], "description": "Language the call ended in." }
+  ]
+}

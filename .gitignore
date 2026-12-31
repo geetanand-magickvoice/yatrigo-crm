@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/db.json*
+yatrigo-backup-*.json
+# Call exports, lead lists and the collector's secret
+magickvoice_connected_ai/
+.DS_Store
+*.private.md

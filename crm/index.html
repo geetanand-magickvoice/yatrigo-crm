@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yatrigo CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;600&family=Anek+Latin:wdth,wght@75..125,400..800&family=Anek+Telugu:wght@400;600&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside>
+  <a class="brand" href="#today">Yatrigo</a>
+  <nav aria-label="Main">
+    <a href="#today">Today</a>
+    <a href="#customers">Customers</a>
+    <a href="#calls">Calls <span id="live-count" hidden></span></a>
+    <a href="#cars">Cars</a>
+    <a href="#setup">Setup</a>
+  </nav>
+  <p id="server-state"></p>
+</aside>
+
+<main>
+<section id="view-today" class="view">
+  <div class="hero">
+    <div class="line">
+      <h1>Your incoming line</h1>
+      <p id="line-text"></p>
+      <div id="line-plate"></div>
+      <p id="line-last"></p>
+    </div>
+    <form class="dial" id="dial-form" autocomplete="off">
+      <h2>Call a customer</h2>
+      <label>Phone number<input name="phone" type="tel" required list="phones" placeholder="98765 43210"></label>
+      <datalist id="phones"></datalist>
+      <label>Name<input name="name" required></label>
+      <label>Looking for<input name="lead_interest" placeholder="7 seater for the weekend"></label>
+      <label class="check"><input type="checkbox" name="consent"> They agreed to be called</label>
+      <p class="hours" hidden></p>
+      <p class="error" role="alert" hidden></p>
+      <button class="primary big">Call now</button>
+    </form>
+  </div>
+  <div class="counts" id="counts"></div>
+  <div class="two">
+    <div><h2>Follow up</h2><div id="followups"></div></div>
+    <div><h2>Latest calls</h2><div id="recent"></div></div>
+  </div>
+</section>
+
+<section id="view-customers" class="view">
+  <header><h1>Customers</h1>
+    <button class="primary" data-act="add-lead">Add customer</button></header>
+  <div class="tools">
+    <input id="lead-search" type="search" placeholder="Search name, phone or car" aria-label="Search customers">
+    <select id="lead-filter" aria-label="Filter by status"></select>
+    <label class="button">Import CSV<input type="file" id="lead-import" accept=".csv"></label>
+    <button data-act="campaign" title="Contact list for a MagickVoice campaign: ticked customers, or everyone, who agreed to calls">Export for campaign</button>
+    <button class="danger end" data-act="clear-leads">Remove all</button>
+  </div>
+  <div class="scroll"><table id="lead-table">
+    <thead><tr><th><input type="checkbox" id="lead-all" aria-label="Select all"></th><th>Customer</th><th>Phone</th><th>Wants</th><th>Status</th><th>Last call</th><th></th></tr></thead>
+    <tbody></tbody></table></div>
+  <p class="hint">CSV columns: name, phone, city, lead_interest, notes, status, callback_time, consent (yes/no), source. A phone number that already exists is updated.</p>
+</section>
+
+<section id="view-calls" class="view">
+  <header><h1>Calls</h1><span id="pull-out" class="hint" role="status"></span>
+    <button data-act="pull">Check for new calls</button></header>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Direction"><button data-dir="" aria-pressed="true">All</button><button data-dir="inbound" aria-pressed="false">Incoming</button><button data-dir="outbound" aria-pressed="false">Outgoing</button></div>
+    <button class="end" data-act="ingest">Add from JSON</button>
+    <button class="danger" data-act="clear-calls">Clear log</button>
+  </div>
+  <div class="split"><div id="call-list"></div><article id="call-detail"></article></div>
+</section>
+
+<section id="view-cars" class="view">
+  <header><h1>Cars</h1><span id="car-stats" class="hint"></span></header>
+  <div class="tools">
+    <input id="car-search" type="search" placeholder="Name, fuel, 7 seater, sunroof" aria-label="Search cars">
+    <select id="car-cat" aria-label="Category"></select>
+    <select id="car-active" aria-label="Availability"><option value="">Active and inactive</option><option value="1">Active</option><option value="0">Inactive</option></select>
+    <label class="button">Import CSV<input type="file" id="car-import" accept=".csv"></label>
+    <a class="button" href="/api/cars.csv">Export CSV</a>
+    <button data-act="copy-catalogue">Copy catalogue</button>
+    <button class="danger end" data-act="reset-cars">Load demo fleet</button>
+    <button class="danger" data-act="clear-cars">Remove all</button>
+  </div>
+  <div class="scroll"><table id="car-table">
+    <thead><tr><th>ID</th><th>Car</th><th>Details</th><th class="num">Weekday ₹</th><th class="num">Weekend ₹</th><th>Active</th><th></th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section id="view-setup" class="view">
+  <header><h1>Setup</h1></header>
+  <div class="setup">
+    <div>
+      <h2>Incoming calls</h2>
+      <div id="setup-plate"></div>
+      <ol>
+        <li>Copy the inbound prompt. It has your <span id="prompt-cars"></span> active cars and prices built in. <button data-act="copy-prompt">Copy inbound prompt</button></li>
+        <li>In MagickVoice, paste it into your inbound agent.</li>
+        <li>In MagickVoice, assign the number above to that agent.</li>
+      </ol>
+      <p class="hint">Copy and paste again after you change cars or prices. The prompt is a snapshot, so the agent won't see later edits.</p>
+      <p id="inbound-state"></p>
+    </div>
+    <div>
+      <h2>Connection</h2>
+      <dl id="server-info"></dl>
+      <button data-act="credits">Check credits</button> <span id="credits-out"></span>
+      <p class="hint">Keys live in the server's <code>.env</code> file and never reach this page.</p>
+    </div>
+  </div>
+  <div class="backup">
+    <h2>Backup</h2>
+    <p class="hint">One file with your customers, calls, cars and settings. It holds personal details, so keep it somewhere private.</p>
+    <div class="bar"><a class="button" href="/api/backup">Download backup</a><label class="button">Restore from file<input type="file" id="restore" accept=".json,application/json"></label></div>
+  </div>
+  <form id="settings-form">
+    <h2>MagickVoice settings</h2>
+    <div class="fields">
+      <label>Incoming number<input name="inbound_number" placeholder="+91…"></label>
+      <label>Outbound agent ID<input name="outbound_agent_slug"></label>
+      <label>Inbound agent ID<input name="inbound_agent_slug"></label>
+      <label>Cars sent per call (0 = all)<input name="catalogue_max_rows" type="number" min="0"></label>
+      <label>Car list<select name="catalogue_mode"><option value="variable">Send with every outbound call</option><option value="static">Already in the agent's prompt</option></select></label>
+      <label>API base URL<input name="api_base_url"></label>
+      <label>Tenant ID<input name="tenant_id"></label>
+      <label>Account ID<input name="account_id"></label>
+      <label>Call endpoint path<input name="call_endpoint_path"></label>
+      <label>Call method<select name="call_method"><option>POST</option><option>PUT</option></select></label>
+    </div>
+    <details><summary>Outbound request template</summary>
+      <p class="hint">JSON. Placeholders such as <code>{{phone}}</code> and <code>{{customer_name}}</code> are filled per call; a value of exactly <code>"{{variables}}"</code> becomes the whole variables object. The number customers see is <code>caller_id</code>.</p>
+      <textarea name="request_template" rows="18" class="code" aria-label="Outbound request template"></textarea></details>
+    <button class="primary">Save settings</button>
+  </form>
+</section>
+</main>
+
+<dialog id="drawer" class="drawer" aria-label="Customer"></dialog>
+<dialog id="modal" aria-label="Details"></dialog>
+<div id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

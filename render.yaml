@@ -1,0 +1,25 @@
+# Render Blueprint: a free web service. Free services have no disk, so the data lives in Upstash Redis.
+services:
+  - type: web
+    name: yatrigo-crm
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 26.12.1
+      - key: HOST
+        value: 0.0.0.0
+      - key: CRM_PASSWORD
+        generateValue: true
+      - key: MAGICKVOICE_API_KEY
+        sync: false
+      - key: MAGICKVOICE_WEBHOOK_SECRET
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
