@@ -233,6 +233,7 @@ function ingestCall(payload, { source, verified }) {
 async function magickvoice(method, path, body) {
   if (!API_KEY) throw new HttpError(400, 'MAGICKVOICE_API_KEY is not set in the server environment (.env).');
   const s = db.settings;
+  if (!s.tenant_id || !s.account_id) throw new HttpError(400, 'Your MagickVoice IDs are missing. In Setup, use "Restore from file" with your data, or enter the Tenant ID and Account ID.');
   let res, text;
   try {
     res = await fetch(s.api_base_url.replace(/\/$/, '') + path, {
@@ -252,6 +253,12 @@ async function magickvoice(method, path, body) {
   }
   let data; try { data = JSON.parse(text); } catch { data = text; }
   return { ok: res.ok, status: res.status, data };
+}
+
+/** MagickVoice's own reason, when it gives one. */
+function refusal({ status, data }) {
+  const why = [data?.message, data?.error].find(v => typeof v === 'string' && v.trim());
+  return `MagickVoice refused the request (HTTP ${status})${why ? `: ${why.slice(0, 300)}` : ''}`;
 }
 
 // --- routes ---------------------------------------------------------------------------------
@@ -423,6 +430,7 @@ route('POST', '/api/calls/start', async req => {
   const live = db.calls.find(c => c.lead_id === lead.id && c.direction === 'outbound' && Date.now() - Date.parse(c.at) < 2 * 60e3
     && /^(queued|initiated|ringing|answered|in[_-]progress|active)$/i.test(c.call_status || ''));
   if (startingCalls.has(lead.id) || live) throw new HttpError(409, 'A call to this customer is already under way.');
+  if (!db.settings.outbound_agent_slug) throw new HttpError(400, 'The outbound agent ID is missing. Add it in Setup, or restore your data there.');
   const { body } = prepareCall({ lead, cars: activeCars(), settings: db.settings, direction: 'outbound' });
   startingCalls.add(lead.id);
   let result;
@@ -435,12 +443,12 @@ route('POST', '/api/calls/start', async req => {
     summary: result.ok ? 'Outbound call requested.' : `Call request failed (HTTP ${result.status}).`, raw: JSON.stringify(result.data).slice(0, 5000) });
   if (result.ok) { lead.status = lead.status === 'new' ? 'contacted' : lead.status; lead.last_call_at = now(); }
   save();
-  if (!result.ok) throw new HttpError(502, `MagickVoice returned HTTP ${result.status}`, { response: result.data });
+  if (!result.ok) throw new HttpError(502, refusal(result), { response: result.data });
   return { ...result, id };
 });
 route('GET', '/api/magickvoice/credits', async () => {
   const r = await magickvoice('GET', '/credits');
-  if (!r.ok) throw new HttpError(502, `MagickVoice returned HTTP ${r.status}`, { response: r.data });
+  if (!r.ok) throw new HttpError(502, refusal(r), { response: r.data });
   return r.data;
 });
 // Fetch a call's current record (status + analysis) from MagickVoice and apply it: a fallback when no webhook arrives.
@@ -449,7 +457,7 @@ route('POST', '/api/calls/sync', async req => {
   if (!/^[0-9a-f-]{36}$/i.test(call_id || '')) throw new HttpError(400, 'call_id must be a MagickVoice call UUID');
   const base = (db.settings.call_endpoint_path || '/proxy/calls').replace(/\/$/, '');
   const r = await magickvoice('GET', `${base}/${call_id}`);
-  if (!r.ok) throw new HttpError(502, `MagickVoice returned HTTP ${r.status}`, { response: r.data });
+  if (!r.ok) throw new HttpError(502, refusal(r), { response: r.data });
   const out = ingestCall(r.data, { source: 'sync', verified: true });
   return { call_status: out.call.call_status, analysis_status: out.call.analysis_status, lead_status: out.call.lead_status, matched_lead: out.lead?.id ?? null };
 });
